@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GORDIN DO XIT - PAINEL</title>
+    <style>
+        :root {
+            --primary-red: #ff0000;
+            --bg-dark: #000000;
+            --panel-border: #333;
+            --text-gray: #bbb;
+            --row-bg: #0a0a0a;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- Círculo de Mira RGB --- */
+        #fov-circle {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            display: none;
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+            animation: rgb-cycle 2s linear infinite;
+        }
+
+        @keyframes rgb-cycle {
+            0% { border-color: #ff0000; box-shadow: 0 0 20px #ff0000; }
+            33% { border-color: #00ff00; box-shadow: 0 0 20px #00ff00; }
+            66% { border-color: #0000ff; box-shadow: 0 0 20px #0000ff; }
+            100% { border-color: #ff0000; box-shadow: 0 0 20px #ff0000; }
+        }
+
+        /* --- Bolinha Flutuante (Logo GORDIN DO XIT) --- */
+        #floating-bubble {
+            width: 60px;
+            height: 60px;
+            /* Fundo preto para a logo se destacar */
+            background-color: #000; 
+            border-radius: 50%;
+            position: fixed;
+            top: 30%;
+            left: 15px;
+            cursor: pointer;
+            /* Brilho vermelho mantido para destaque */
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+            z-index: 10000;
+            border: 3px solid #fff;
+            
+            /* Configuração da Imagem de Fundo */
+            background-image: url('https://i.ibb.co/JWzrtJ9v/IMG-20260327-015146.jpg');
+            background-size: cover; /* Cobre todo o círculo */
+            background-position: center; /* Centraliza a imagem */
+            background-repeat: no-repeat;
+        }
+
+        /* --- Painel Principal --- */
+        .panel {
+            width: 340px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--panel-border);
+            color: white;
+            position: fixed;
+            top: 40px;
+            left: 15px;
+            display: none;
+            flex-direction: column;
+            user-select: none;
+            box-shadow: 10px 10px 40px rgba(0,0,0,0.9);
+            z-index: 9999;
+        }
+
+        .header {
+            background-color: var(--primary-red);
+            padding: 14px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header .close-x {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #050505;
+            border-bottom: 2px solid var(--panel-border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            border-right: 1px solid #1a1a1a;
+            transition: 0.2s;
+        }
+
+        .tab.active { background-color: var(--primary-red); }
+
+        .content {
+            padding: 15px;
+            max-height: 480px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .content.active { display: block; }
+        .content::-webkit-scrollbar { width: 4px; }
+        .content::-webkit-scrollbar-thumb { background: var(--primary-red); }
+
+        /* --- Elementos de UI --- */
+        .row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: var(--row-bg);
+            border-radius: 4px;
+            justify-content: space-between;
+        }
+
+        .check-box {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary-red);
+            background: #000;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .check-box.active { background: var(--primary-red); }
+        .check-box.active::after { content: '✓'; color: white; font-size: 14px; }
+
+        .label { font-size: 13px; flex-grow: 1; margin-left: 12px; }
+
+        .slider-container { background: var(--row-bg); padding: 12px; border-radius: 4px; margin-bottom: 15px; }
+        .slider-info { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+
+        input[type=range] { width: 100%; accent-color: var(--primary-red); cursor: pointer; }
+
+        select { background: #111; border: 1px solid var(--panel-border); color: white; padding: 8px; width: 100%; border-radius: 4px; margin-top: 5px; outline: none; font-size: 13px; }
+
+        .switch { width: 38px; height: 20px; background: #333; border-radius: 15px; position: relative; cursor: pointer; transition: 0.3s; }
+        .switch.on { background: var(--primary-red); }
+        .switch::before { content: ''; position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: 0.3s; }
+        .switch.on::before { left: 20px; }
+
+        .section-title { font-size: 11px; color: var(--primary-red); text-transform: uppercase; margin: 15px 0 8px 5px; font-weight: bold; }
+
+        /* Estado Desativado */
+        .disabled-ui { opacity: 0.4; pointer-events: none; }
+
+    </style>
+</head>
+<body>
+
+<div id="fov-circle"></div>
+<div id="floating-bubble"></div>
+
+<div class="panel" id="mainPanel">
+    <div class="header">
+        GORDIN DO XIT | v1.109.X
+        <span class="close-x" onclick="closePanel()">X</span>
+    </div>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="openTab(event, 'trick')">🎯 TRICK</div>
+        <div class="tab" onclick="openTab(event, 'auxilio')">👁️ AUXÍLIO</div>
+        <div class="tab" onclick="openTab(event, 'info')">👤 INFO</div>
+    </div>
+
+    <div id="trick" class="content active">
+        <div class="row" style="background: #1a0000; border: 1px solid var(--primary-red);">
+            <span class="label" style="font-weight: bold; color: #fff;">ATIVAR FUNÇÕES</span>
+            <div class="switch" id="masterSwitch" onclick="toggleMaster(this)"></div>
+        </div>
+
+        <div id="trick-functions" class="disabled-ui">
+            <div class="section-title">Aimbot & Mira</div>
+            <div class="row"><div class="check-box" onclick="toggleCheck(this)"></div><span class="label">Ativar Aimbot Full</span></div>
+            <div class="row"><div class="check-box" onclick="toggleCheck(this)"></div><span class="label">Auto Headshot 100%</span></div>
+            <div class="row"><div class="check-box" onclick="toggleCheck(this)"></div><span class="label">Aim Lock</span></div>
+            <div class="row"><div class="check-box" onclick="toggleCheck(this)"></div><span class="label">Tiro Mágico</span></div>
+            <div class="row"><div class="check-box" onclick="toggleCheck(this)"></div><span class="label">No Recoil</span></div>
+
+            <div class="slider-container">
+                <div class="slider-info"><span>AimFOV (Máx: 50)</span><span id="fovVal">25px</span></div>
+                <input type="range" min="0" max="50" value="25" oninput="updateFov(this.value)">
+            </div>
+
+            <div class="row" style="flex-direction: column; align-items: flex-start;">
+                <span class="label" style="margin-left:0; margin-bottom:5px;">Target:</span>
+                <select><option>Cabeça</option><option>Pescoço</option><option>Peito</option><option>Pé</option></select>
+            </div>
+            <div class="row"><div class="check-box active"></div><span class="label">Aimbot: Ao Atirar</span></div>
+        </div>
+    </div>
+
+    <div id="auxilio" class="content">
+        <div id="aux-functions" class="disabled-ui">
+            <div class="section-title">Otimização</div>
+            <div class="row"><span class="label">Limpeza de RAM</span><div class="switch" onclick="toggleSwitch(this)"></div></div>
+            <div class="row"><span class="label">Otimizar CPU</span><div class="switch" onclick="toggleSwitch(this)"></div></div>
+            <div class="row"><span class="label">GPU Turbo Boost</span><div class="switch" onclick="toggleSwitch(this)"></div></div>
+            <div class="row"><span class="label">Forçar 90 FPS</span><div class="switch" onclick="toggleSwitch(this)"></div></div>
+            <div class="row"><span class="label">Anti-Lag</span><div class="switch" onclick="toggleSwitch(this)"></div></div>
+            <div class="row"><span class="label">Remover Sombras</span><div class="switch" onclick="toggleSwitch(this)"></div></div>
+            <div class="row"><span class="label">Sensibilidade Touch</span><div class="switch" onclick="toggleSwitch(this)"></div></div>
+            <div class="row"><span class="label">Limpar Cache Logs</span><div class="switch" onclick="toggleSwitch(this)"></div></div>
+        </div>
+    </div>
+
+    <div id="info" class="content">
+        <div class="section-title">Segurança</div>
+        <div class="row"><div class="check-box" onclick="activateBypass(this)"></div><span class="label">Bypass Analista (Ocultar)</span></div>
+        <div class="row"><div class="check-box" onclick="toggleCheck(this)"></div><span class="label">Anti-Ban</span></div>
+    </div>
+</div>
+
+<script>
+    const bubble = document.getElementById('floating-bubble');
+    const panel = document.getElementById('mainPanel');
+    const fovCircle = document.getElementById('fov-circle');
+    let functionsEnabled = false;
+
+    // Abre e Fecha Painel
+    bubble.onclick = () => { panel.style.display = 'flex'; bubble.style.display = 'none'; };
+    function closePanel() { panel.style.display = 'none'; bubble.style.display = 'flex'; }
+
+    // Lógica do Botão Mestre (Ativar Funções)
+    function toggleMaster(el) {
+        el.classList.toggle('on');
+        functionsEnabled = el.classList.contains('on');
+        
+        const trickArea = document.getElementById('trick-functions');
+        const auxArea = document.getElementById('aux-functions');
+        
+        if(functionsEnabled) {
+            trickArea.classList.remove('disabled-ui');
+            auxArea.classList.remove('disabled-ui');
+            // Restaura o círculo se o FOV > 0
+            updateFov(document.querySelector('input[type=range]').value);
+        } else {
+            trickArea.classList.add('disabled-ui');
+            auxArea.classList.add('disabled-ui');
+            fovCircle.style.display = 'none'; // Esconde o círculo se desativar
+        }
+    }
+
+    // Controle do AimFOV (Círculo RGB)
+    function updateFov(val) {
+        document.getElementById('fovVal').innerText = val + 'px';
+        // Só mostra se as funções estiverem ativas E o valor > 0
+        if (functionsEnabled && val > 0) {
+            fovCircle.style.display = 'block';
+            fovCircle.style.width = val + 'px';
+            fovCircle.style.height = val + 'px';
+        } else {
+            fovCircle.style.display = 'none';
+        }
+    }
+
+    // Navegação de Abas
+    function openTab(evt, tabName) {
+        let contents = document.getElementsByClassName("content");
+        for (let i = 0; i < contents.length; i++) contents[i].classList.remove("active");
+        let tabs = document.getElementsByClassName("tab");
+        for (let i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    // Toggles Básicos
+    function toggleCheck(el) { el.classList.toggle('active'); }
+    function toggleSwitch(el) { el.classList.toggle('on'); }
+
+    // Bypass (Esconder com 1 clique)
+    function activateBypass(el) {
+        el.classList.add('active');
+        bubble.style.display = 'none';
+        panel.style.display = 'none';
+        fovCircle.style.display = 'none';
+    }
+
+    // Restauração (3 Cliques na tela)
+    let clickTracker = 0;
+    let clickTimer;
+    document.body.onclick = () => {
+        // Se a bolinha e o painel estiverem escondidos (Modo Bypass)
+        if (bubble.style.display === 'none' && panel.style.display === 'none') {
+            clickTracker++;
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => { clickTracker = 0; }, 500);
+            if (clickTracker === 3) {
+                bubble.style.display = 'flex'; // Traz a logo de volta
+                clickTracker = 0;
+            }
+        }
+    };
+</script>
+
+</body>
+</html>
